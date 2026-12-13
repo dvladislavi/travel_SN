@@ -160,6 +160,7 @@
        created (8 байт)
        modifired (8 байт) 
    }
+
 -  Subscriber (32 байт)
    {
        user_id (16 байт)
