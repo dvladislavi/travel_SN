@@ -1,0 +1,720 @@
+openapi: 3.0.0
+
+tags:
+  - name: Posts
+  - name: Media
+  - name: Likes
+  - name: Comments
+  - name: Subscriptions
+
+info:
+  title: Triply
+  description: Social network for travelers
+  version: 1.0.0
+
+servers:
+  - url: https://triply.com/api/v1
+
+paths:
+  /posts:
+    post:
+      tags: [Posts]
+      operationId: CreatePost
+      summary: Создание поста
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePost'
+      responses:
+        '201':
+          description: Пост создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/UserId'
+        - $ref: '#/components/parameters/Latitude'
+        - $ref: '#/components/parameters/Longitude'
+        - $ref: '#/components/parameters/Radius'
+
+      tags: [Posts]
+      operationId: GetListPostId
+      summary: Получение постов для загрузки ленты, или посты конкретного пользователя, или поиск по месту
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Пост получен успешно
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+
+  /posts/{postId}:
+    delete:
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      tags: [Posts]
+      summary: Удаление поста
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Пост успешно удален
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /media/upload:
+    post:
+      tags: [Media]
+      operationId: uploadMedia
+      summary: Сохранение медиа
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [files]
+              properties:
+                files:
+                  type: array
+                  description: Изображения поста
+                  minItems: 1
+                  maxItems: 10
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        '201':
+          description: Изображения загужены
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Media'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /media/{postId}:
+    get:
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+        - $ref: '#/components/parameters/MediaIds'
+      tags: [Media]
+      operationId: GetMediaPostId
+      summary: Получение media по postId
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Файлы media получены
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Media'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /likes/{postId}:
+    post:
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      tags: [Likes]
+      operationId: addLike
+      summary: Добавление логина, кто поставил like(реакцию)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Реакция добавлена
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      tags: [Likes]
+      operationId: GetLikes
+      summary: Получение логинов тех кто поставил like(реакцию)
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Получен список логинов
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserInfo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      tags: [Likes]
+      summary: Удаление реакции
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Реакция успешно удалена
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /comments/{postId}:
+    post:
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+      tags: [Comments]
+      operationId: AddComment
+      summary: Добавление комментария
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddComment'
+      responses:
+        '201':
+          description: Комментарий добавлен
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      tags: [Comments]
+      operationId: GetComments
+      summary: Получение комментарий
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Получен список комментариев
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+        - $ref: '#/components/parameters/CommentId'
+      tags: [Comments]
+      operationId: DeleteComments
+      summary: Удаление комментария
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Комментарий успешно удалена
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /subscriptions:
+    post:
+      tags: [Subscriptions]
+      operationId: PostSubscription
+      summary: Подписка пользователя
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Subscription'
+      responses:
+        '201':
+          description: Подписка успешно оформлена
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      parameters:
+        - $ref: '#/components/parameters/PostId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      tags: [Subscriptions]
+      operationId: GetSubscriptions
+      summary: Список подписок
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Получен список комментариев
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserInfo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      parameters:
+        - $ref: '#/components/parameters/SubscriptionsId'
+      tags: [Subscriptions]
+      operationId: DeleteSubscription
+      summary: Отмена подписки (подписок) пользователя
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Подписка успешно удалена
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+
+  responses:
+    BadRequest:
+      description: Некорректный запрос
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorDetail'
+    Unauthorized:
+      description: Пользователь не авторизован
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorDetail'
+    Forbidden:
+      description: Нет прав
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorDetail'
+    InternalServerError:
+      description: Ошибка сервиса
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorDetail'
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: access_token
+      description: Used when Authorization header is absent
+
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Takes precedence over cookie authentication
+
+  parameters:
+    PostId:
+      name: postId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    UserId:
+      name: userId
+      in: header
+      required: false
+      schema:
+        type: string
+        format: uuid
+    MediaId:
+      name: postId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Номер страницы
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        default: 0
+    Size:
+      name: size
+      in: query
+      required: false
+      description:  Количество элементов при загрузке страницы
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 10
+        default: 5
+    MediaIds:
+      name: mediaId
+      in: query
+      required: true
+      description:  Ids  медиа
+      style: form
+      explode: true
+      schema:
+        type: array
+        minItems: 1
+        default: 3
+        maxItems: 10
+        uniqueItems: true
+        items:
+          type: string
+          format: uuid
+    Latitude:
+      name: latitude
+      in: query
+      required: false
+      description:  Широта выбранного места
+      style: form
+      explode: true
+      schema:
+        type: number
+    Longitude:
+      name: longitude
+      in: query
+      required: false
+      description:  Долгота выбранного места
+      style: form
+      explode: true
+      schema:
+        type: number
+    Radius:
+      name: radius
+      in: query
+      required: false
+      description:  Радиус выбранной точки
+      style: form
+      explode: true
+      schema:
+        type: number
+    SubscriptionsId:
+      name: subscriptionsId
+      in: query
+      required: true
+      description:  Ids подписок
+      style: form
+      explode: true
+      schema:
+        type: array
+        minItems: 1
+        maxItems: 100
+        uniqueItems: true
+        items:
+          type: string
+          format: uuid
+    CommentId:
+      name: commentId
+      in: query
+      required: true
+      description: Удаление комментария
+      style: form
+      explode: true
+      schema:
+        type: string
+        format: uuid
+
+
+  schemas:
+
+    CreatePost:
+      type: object
+      properties:
+        description:
+          type: string
+          maxLength: 256
+          nullable: true
+          example: "Тестовое описание"
+        media:
+          type: array
+          minItems: 1
+          maxItems: 10
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Media'
+        geo:
+          $ref: '#/components/schemas/Geo'
+
+    Media:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        contentType:
+          type: string
+          maxLength: 32
+          example: "image/png"
+        link:
+          type: string
+          maxLength: 64
+          example: "https://triply.com/api/v1/media/"
+        position:
+          type: integer
+          example: 1
+    Geo:
+      type: object
+      properties:
+        place:
+          type: string
+          example: "Наименование места"
+        latitude:
+          type: number
+          format: double
+          minimum: -90
+          maximum: 90
+          multipleOf: 0.000001
+          example: 10.169521
+        longitude:
+          type: number
+          format: double
+          minimum: -180
+          maximum: 180
+          multipleOf: 0.000001
+          example: 10.169521
+
+    Post:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        userId:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        description:
+          type: string
+          maxLength: 256
+          nullable: true
+          example: "Тестовое описание"
+        created:
+          type: string
+          format: date-time
+          example: "2026-12-10T12:04:00+02:00"
+        modified:
+          type: string
+          format: date-time
+          example: "2026-12-10T12:04:00+02:00"
+        geo:
+          $ref: '#/components/schemas/Geo'
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/Media'
+        likeInfo:
+          $ref: '#/components/schemas/LikesInfo'
+        commentInfo:
+          $ref: '#/components/schemas/CommentInfo'
+
+    LikesInfo:
+      type: object
+      properties:
+        count:
+          type: integer
+          example: 1
+        randomUser:
+          $ref: '#/components/schemas/UserInfo'
+
+    CommentInfo:
+      type: object
+      properties:
+        count:
+          type: integer
+          example: 1
+        randomComment:
+          $ref: '#/components/schemas/Comment'
+
+    UserInfo:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        login:
+          type: string
+          example: "login"
+
+    ErrorDetail:
+      type: object
+      properties:
+        code:
+          type: string
+          example: "ERROR_CODE"
+        message:
+          type: string
+          example: "Описание ошибки"
+
+    AddComment:
+      type: object
+      properties:
+        description:
+          type: string
+          maxLength: 128
+          example: "Комментарий"
+
+    Subscription:
+      type: object
+      properties:
+        userSubId:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+    Comment:
+      type: object
+      properties:
+        commentId:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        description:
+          type: string
+          maxLength: 128
+          example: "Комментарий"
+        login:
+          type: string
+          example: "login"
+        userId:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        created:
+          type: string
+          format: date-time
+          example: "2026-12-10T12:04:00+02:00"
+        modified:
+          type: string
+          format: date-time
+          example: "2026-12-10T12:04:00+02:00"
+
