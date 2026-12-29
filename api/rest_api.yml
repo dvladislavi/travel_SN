@@ -100,7 +100,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /media/upload:
+  /media:
     post:
       tags: [Media]
       operationId: uploadMedia
@@ -171,7 +171,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /likes/{postId}:
+  /posts/{postId}/likes:
     post:
       parameters:
         - $ref: '#/components/parameters/PostId'
@@ -241,7 +241,7 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /comments/{postId}:
+  /posts/{postId}/comments:
     post:
       parameters:
         - $ref: '#/components/parameters/PostId'
